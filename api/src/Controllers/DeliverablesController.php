@@ -49,12 +49,13 @@ final class DeliverablesController
     public function update(Request $request): array
     {
         $id = $request->params['id'];
-        $changes = array_intersect_key($request->body, array_flip(['name', 'description', 'dueDate', 'links', 'archived']));
+        $changes = array_intersect_key($request->body, array_flip(['name', 'description', 'dueDate', 'links', 'archived', 'position']));
         (new Validator(array_merge($this->repo->get('DELIVERABLES', $id), $changes)))
             ->string('name', true, 200)
             ->string('description')
             ->date('dueDate')
             ->listOf('links', fn ($l) => is_array($l) && Validator::isUrl($l['url'] ?? null), 'Lien invalide (http ou https attendu).')
+            ->check(!array_key_exists('position', $changes) || (is_int($changes['position']) && $changes['position'] >= 0), 'position', 'Position invalide.')
             ->validate();
         if (isset($changes['archived'])) {
             $changes['archived'] = (bool) $changes['archived'];

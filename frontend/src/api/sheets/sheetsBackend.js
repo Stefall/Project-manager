@@ -220,7 +220,7 @@ export const sheetsBackend = {
 
   async updateDeliverable(id, changes, version) {
     const current = cache.deliverables.find((d) => d.id === id) ?? {}
-    const patch = pick(changes, [...DELIVERABLE_FIELDS, 'archived'])
+    const patch = pick(changes, [...DELIVERABLE_FIELDS, 'archived', 'position'])
     delete patch.projectId
     const errors = validateDeliverable({ ...current, ...patch }, cache)
     if (Object.keys(errors).length) throw invalid(errors)

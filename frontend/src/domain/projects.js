@@ -39,7 +39,14 @@ export function validateDeliverable(deliverable, { projects }) {
   if (!projects.some((p) => p.id === deliverable.projectId)) errors.projectId = 'Projet inconnu.'
   if (!isDate(deliverable.dueDate)) errors.dueDate = 'Date invalide.'
   if (!linksValid(deliverable.links)) errors.links = 'Lien invalide (http ou https attendu).'
+  if (deliverable.position !== undefined && deliverable.position !== '' && !(Number.isInteger(deliverable.position) && deliverable.position >= 0)) errors.position = 'Position invalide.'
   return errors
+}
+
+/** Ordre d'affichage des livrables d'un projet : position choisie à la main, puis ordre de création. */
+export function sortDeliverables(list) {
+  const pos = (d) => (Number.isInteger(d.position) ? d.position : Infinity)
+  return list.map((d, i) => [d, i]).sort(([a, i], [b, j]) => pos(a) - pos(b) || i - j).map(([d]) => d)
 }
 
 export function validateMilestone({ date, link }) {

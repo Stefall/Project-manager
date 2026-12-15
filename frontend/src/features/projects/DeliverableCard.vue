@@ -7,7 +7,8 @@ import { formatDate } from '@/components/useTaskStats'
 import StatusBadge from '@/design-system/components/StatusBadge.vue'
 import MilestoneActions from './MilestoneActions.vue'
 
-const props = defineProps({ deliverable: { type: Object, required: true } })
+const props = defineProps({ deliverable: { type: Object, required: true }, canUp: Boolean, canDown: Boolean, moving: Boolean })
+defineEmits(['move'])
 // Description du livrable : deux lignes sur la carte, le reste sur demande.
 const description = computed(() => (props.deliverable.description || '').trim())
 const longDescription = computed(() => description.value.length > 160 || description.value.split('\n').length > 2)
@@ -52,7 +53,11 @@ async function changeStatus(task, status) {
           <template v-if="deliverable.dueDate"> · échéance {{ formatDate(deliverable.dueDate) }}</template>
         </p>
       </div>
-      <button type="button" class="link" @click="ui.openEditor('deliverable', deliverable.id)">Modifier</button>
+      <div class="deliverable__actions">
+        <button v-if="canUp || canDown" type="button" class="order" :disabled="!canUp || moving" :aria-label="`Monter ${deliverable.name}`" title="Monter" @click="$emit('move', -1)">↑</button>
+        <button v-if="canUp || canDown" type="button" class="order" :disabled="!canDown || moving" :aria-label="`Descendre ${deliverable.name}`" title="Descendre" @click="$emit('move', 1)">↓</button>
+        <button type="button" class="link" @click="ui.openEditor('deliverable', deliverable.id)">Modifier</button>
+      </div>
     </header>
 
     <div v-if="description" class="description">
@@ -106,6 +111,7 @@ async function changeStatus(task, status) {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
 
+  &__actions { display: flex; align-items: flex-start; gap: var(--space-2); flex: none; }
   &__header { display: flex; justify-content: space-between; gap: var(--space-4); h3 { font-size: var(--text-md); } }
   &__meta { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--ink-muted); }
   &__note { margin: 0; font-size: var(--text-xs); color: var(--status-waiting); }
@@ -138,6 +144,13 @@ async function changeStatus(task, status) {
   padding: 2px var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-pill);
   font-size: var(--text-xs); color: inherit; text-decoration: none; background: var(--surface);
   &:hover { text-decoration: underline; background: var(--surface-sunken); }
+  &:focus-visible { @include focus-ring; }
+}
+.order {
+  width: 26px; height: 26px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+  font-size: var(--text-sm); line-height: 1; cursor: pointer; color: inherit;
+  &:hover:not(:disabled) { background: var(--surface-sunken); }
+  &:disabled { opacity: 0.35; cursor: default; }
   &:focus-visible { @include focus-ring; }
 }
 .progress { height: 4px; background: var(--surface-sunken); border-radius: var(--radius-pill); overflow: hidden; span { display: block; height: 100%; background: var(--ink); } }

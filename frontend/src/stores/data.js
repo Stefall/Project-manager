@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { backend } from '@/api/backend'
 import { normalizeAll } from '@/domain/legacy'
+import { sortDeliverables } from '@/domain/projects'
 
 const POLL_MS = 30_000
 
@@ -31,7 +32,7 @@ export const useDataStore = defineStore('data', {
     projectById: (s) => Object.fromEntries(s.projects.map((p) => [p.id, p])),
     deliverableById: (s) => Object.fromEntries(s.deliverables.map((d) => [d.id, d])),
     taskById: (s) => Object.fromEntries(s.tasks.map((t) => [t.id, t])),
-    deliverablesFor: (s) => (projectId) => s.deliverables.filter((d) => d.projectId === projectId && !d.archived),
+    deliverablesFor: (s) => (projectId) => sortDeliverables(s.deliverables.filter((d) => d.projectId === projectId && !d.archived)),
     tasksFor: (s) => (projectId) => (projectId ? s.tasks.filter((t) => t.projectId === projectId) : s.tasks),
     tasksOfDeliverable: (s) => (deliverableId) => s.tasks.filter((t) => t.deliverableId === deliverableId),
     personById: (s) => Object.fromEntries(s.people.map((p) => [p.id, p])),
