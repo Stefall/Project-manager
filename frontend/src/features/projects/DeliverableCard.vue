@@ -21,6 +21,13 @@ const open = computed(() => tasks.value.filter((t) => t.status !== 'Terminé').s
 const closed = computed(() => tasks.value.filter((t) => t.status === 'Terminé'))
 const visible = computed(() => (expanded.value ? [...open.value, ...closed.value] : open.value))
 
+// Libellé d'un lien de ressource : son nom s'il en a un, sinon le domaine de l'adresse.
+function linkLabel(l) {
+  if (l.label) return l.label
+  try { return new URL(l.url).hostname.replace(/^www\./, '') } catch { return l.url }
+}
+const usable = (links) => (links || []).filter((l) => l?.url)
+
 async function changeStatus(task, status) {
   try {
     await data.updateTask(task, { status })
@@ -43,6 +50,12 @@ async function changeStatus(task, status) {
       <button type="button" class="link" @click="ui.openEditor('deliverable', deliverable.id)">Modifier</button>
     </header>
 
+    <ul v-if="usable(deliverable.links).length" class="resources" aria-label="Ressources du livrable">
+      <li v-for="l in usable(deliverable.links)" :key="l.url">
+        <a :href="l.url" target="_blank" rel="noopener" class="resource" :title="l.url">🔗 {{ linkLabel(l) }}</a>
+      </li>
+    </ul>
+
     <div class="progress" role="img" :aria-label="`Avancement ${percent} %`"><span :style="{ width: `${percent}%` }" /></div>
 
     <!-- La note de reprise demande de confirmer la validation : elle disparaît une fois le livrable validé. -->
@@ -57,6 +70,9 @@ async function changeStatus(task, status) {
         </select>
         <StatusBadge :status="t.status" class="badge" />
         <button type="button" class="task" :disabled="t.pending" :title="'Modifier la tâche'" @click="ui.openEditor('task', t.id)">{{ t.title }}</button>
+        <span v-if="usable(t.links).length" class="resources resources--task">
+          <a v-for="l in usable(t.links)" :key="l.url" :href="l.url" target="_blank" rel="noopener" class="resource" :title="l.url" :aria-label="`Ouvrir ${linkLabel(l)} (ressource de ${t.title})`">🔗 {{ linkLabel(l) }}</a>
+        </span>
         <PoleTags :poles="t.poles || []" class="deliverable__poles" />
         <span class="deliverable__date">{{ t.deadline ? formatDate(t.deadline) : t.deadlineText }}</span>
       </li>
@@ -94,6 +110,17 @@ async function changeStatus(task, status) {
     .task { flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: var(--space-1) 0; text-align: left; cursor: pointer; font: inherit; color: inherit; &:hover { text-decoration: underline; } }
   }
   &__date { margin-left: auto; color: var(--ink-muted); font-size: var(--text-xs); white-space: nowrap; }
+}
+.resources {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2);
+  &--task { flex: 0 1 auto; min-width: 0; gap: var(--space-1); @include below($bp-tablet) { order: 4; flex-basis: 100%; } }
+}
+.resource {
+  display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 2px var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-pill);
+  font-size: var(--text-xs); color: inherit; text-decoration: none; background: var(--surface);
+  &:hover { text-decoration: underline; background: var(--surface-sunken); }
+  &:focus-visible { @include focus-ring; }
 }
 .progress { height: 4px; background: var(--surface-sunken); border-radius: var(--radius-pill); overflow: hidden; span { display: block; height: 100%; background: var(--ink); } }
 // Le badge de statut est un sélecteur : le vrai <select> transparent est posé dessus et reçoit le clic.
