@@ -24,10 +24,18 @@ export const DEFAULT_SETTINGS = {
   ],
 }
 
+// Les statuts ne se modifient pas dans l'interface : une liste enregistrée dans le Sheet (ancienne
+// installation) reçoit donc les statuts ajoutés depuis, comme « Validation Eureden ».
+export function withDefaultStatuses(stored) {
+  if (!Array.isArray(stored) || !stored.length) return DEFAULT_SETTINGS.statuses
+  const known = DEFAULT_SETTINGS.statuses.map((d) => stored.find((s) => s?.id === d.id) ?? d)
+  return [...known, ...stored.filter((s) => !DEFAULT_SETTINGS.statuses.some((d) => d.id === s?.id))]
+}
+
 export function settingsFrom(rows) {
   const values = Object.fromEntries(rows.map((r) => [r.id, r.value]))
   return {
-    statuses: values.statuses ?? DEFAULT_SETTINGS.statuses,
+    statuses: withDefaultStatuses(values.statuses),
     priorities: values.priorities ?? DEFAULT_SETTINGS.priorities,
     poles: values.poles ?? DEFAULT_SETTINGS.poles,
   }

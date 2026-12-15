@@ -49,7 +49,25 @@ final class Settings
 
     public function statuses(): array
     {
-        return $this->values['statuses'] ?? self::STATUSES;
+        // Non modifiables dans l'interface : une liste enregistrée reçoit les statuts ajoutés depuis.
+        $stored = $this->values['statuses'] ?? null;
+        if (!is_array($stored) || $stored === []) {
+            return self::STATUSES;
+        }
+        $byId = [];
+        foreach ($stored as $s) {
+            if (is_array($s) && isset($s['id'])) {
+                $byId[$s['id']] = $s;
+            }
+        }
+        $defaultIds = array_column(self::STATUSES, 'id');
+        $merged = array_map(fn ($d) => $byId[$d['id']] ?? $d, self::STATUSES);
+        foreach ($byId as $id => $s) {
+            if (!in_array($id, $defaultIds, true)) {
+                $merged[] = $s;
+            }
+        }
+        return $merged;
     }
 
     public function priorities(): array
