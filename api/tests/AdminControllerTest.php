@@ -143,4 +143,24 @@ final class AdminControllerTest extends TestCase
         $this->expectExceptionMessage('Certains champs');
         $update(['seo' => ['PE-404']], 2);
     }
+
+    public function testDeleteUserHidesAccountKeepsRowAndFreesEmail(): void
+    {
+        try {
+            $this->controller->deleteUser($this->request('POST', [], ['id' => 'U-001'], 1));
+            $this->fail('Suppression de son propre compte acceptée');
+        } catch (HttpException $e) {
+            $this->assertSame(422, $e->status);
+        }
+
+        $this->assertSame(['deleted' => 'U-002'], $this->controller->deleteUser($this->request('POST', [], ['id' => 'U-002'], 1)));
+        $stored = $this->repo->get('USERS', 'U-002');
+        $this->assertTrue($stored['archived']);
+        $this->assertFalse($stored['active']);
+        $this->assertSame(['U-001'], array_column($this->controller->index($this->request('GET'))['users'], 'id'));
+        $this->assertSame('user.deleted', $this->repo->all('EVENTS', true)[0]['type']);
+
+        $again = $this->controller->createUser($this->request('POST', ['email' => 'membre@vlt.fr', 'name' => 'Membre', 'role' => 'member', 'password' => 'un mot de passe long']))['user'];
+        $this->assertSame('U-003', $again['id']);
+    }
 }

@@ -27,6 +27,14 @@ export function selfChangeError(me, user, changes) {
   return null
 }
 
+/** Un administrateur ne peut pas supprimer son propre compte. */
+export function deleteUserError(me, user) {
+  return user.id === me.id ? 'Vous ne pouvez pas supprimer votre propre compte.' : null
+}
+
+/** Comptes encore présents : un compte supprimé reste dans le Sheet (pour l'historique) mais n'existe plus pour l'outil. */
+export const liveUsers = (users) => users.filter((u) => !u.archived)
+
 /** Ne jamais renvoyer le hash de mot de passe (backend PHP) à l'interface. */
 export function publicUser({ passwordHash, ...user }) {
   return user

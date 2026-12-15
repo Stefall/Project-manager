@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { publicUser, selfChangeError, slug, validateClient, validateSetting, validateUser } from './admin.js'
+import { deleteUserError, liveUsers, publicUser, selfChangeError, slug, validateClient, validateSetting, validateUser } from './admin.js'
 
 const users = [{ id: 'U-001', email: 'Stephane@vlt.fr', name: 'Stéphane', role: 'admin' }]
 
@@ -56,4 +56,11 @@ test('livrables : position manuelle d\'abord, puis ordre de création', async ()
   const { sortDeliverables } = await import('./projects.js')
   const list = [{ id: 'D1' }, { id: 'D2', position: 1 }, { id: 'D3', position: 0 }, { id: 'D4' }]
   assert.deepEqual(sortDeliverables(list).map((d) => d.id), ['D3', 'D2', 'D1', 'D4'])
+})
+
+test('on ne peut pas supprimer son propre compte ; un compte supprimé disparaît de la liste', () => {
+  const me = users[0]
+  assert.match(deleteUserError(me, me), /propre compte/)
+  assert.equal(deleteUserError(me, { id: 'U-002' }), null)
+  assert.deepEqual(liveUsers([me, { id: 'U-002', archived: true }]).map((u) => u.id), ['U-001'])
 })
