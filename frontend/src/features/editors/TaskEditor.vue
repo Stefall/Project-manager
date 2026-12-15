@@ -118,7 +118,7 @@ function archive() {
     <ListEditor v-model="form.links" kind="link" label="Liens documentaires" add-label="Ajouter un lien" :error="errors.links" />
 
     <label class="field">
-      <span>Notes et commentaires</span>
+      <span>Notes et commentaires <span class="field__hint">la première ligne s'affiche sous la tâche, sur la carte du livrable</span></span>
       <textarea v-model="form.note" rows="4" />
     </label>
 

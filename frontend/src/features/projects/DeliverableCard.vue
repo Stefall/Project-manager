@@ -26,6 +26,8 @@ function linkLabel(l) {
   if (l.label) return l.label
   try { return new URL(l.url).hostname.replace(/^www\./, '') } catch { return l.url }
 }
+// État général de la tâche : la première ligne de « Notes et commentaires ».
+const firstLine = (note) => (note || '').trim().split('\n')[0].trim()
 const usable = (links) => (links || []).filter((l) => l?.url)
 
 async function changeStatus(task, status) {
@@ -69,7 +71,10 @@ async function changeStatus(task, status) {
           <option v-for="st in data.settings.statuses" :key="st.id">{{ st.id }}</option>
         </select>
         <StatusBadge :status="t.status" class="badge" />
-        <button type="button" class="task" :disabled="t.pending" :title="'Modifier la tâche'" @click="ui.openEditor('task', t.id)">{{ t.title }}</button>
+        <div class="task">
+          <button type="button" class="task__title" :disabled="t.pending" :title="'Modifier la tâche'" @click="ui.openEditor('task', t.id)">{{ t.title }}</button>
+          <span v-if="firstLine(t.note)" class="task__note" :title="t.note">{{ firstLine(t.note) }}</span>
+        </div>
         <span v-if="usable(t.links).length" class="resources resources--task">
           <a v-for="l in usable(t.links)" :key="l.url" :href="l.url" target="_blank" rel="noopener" class="resource" :title="l.url" :aria-label="`Ouvrir ${linkLabel(l)} (ressource de ${t.title})`">🔗 {{ linkLabel(l) }}</a>
         </span>
@@ -107,7 +112,9 @@ async function changeStatus(task, status) {
     li.pending { opacity: 0.6; }
     :deep(.deliverable__poles) { flex: 0 0 auto; }
     @include below($bp-tablet) { li { flex-wrap: wrap; } :deep(.deliverable__poles) { order: 5; flex-basis: 100%; } }
-    .task { flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: var(--space-1) 0; text-align: left; cursor: pointer; font: inherit; color: inherit; &:hover { text-decoration: underline; } }
+    .task { flex: 1 1 auto; min-width: 0; display: grid; padding: var(--space-1) 0; }
+    .task__title { min-width: 0; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; &:hover { text-decoration: underline; } }
+    .task__note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--ink-muted); }
   }
   &__date { margin-left: auto; color: var(--ink-muted); font-size: var(--text-xs); white-space: nowrap; }
 }
