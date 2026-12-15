@@ -35,6 +35,7 @@ export const phpBackend = {
   adminData: () => api.get('/admin'),
   createUser: (input) => api.post('/admin/users', input),
   updateUser: (id, changes, version) => api.patch(`/admin/users/${id}`, changes, version),
+  deleteUser: (id, version) => api.post(`/admin/users/${id}/delete`, {}, version),
   createPerson: (input) => api.post('/admin/people', input),
   updatePerson: (id, changes, version) => api.patch(`/admin/people/${id}`, changes, version),
   createClient: (input) => api.post('/admin/clients', input),

@@ -5,7 +5,7 @@ import { nextId, pick, TASK_FIELDS, taskEvent, validateTask } from '@/domain/tas
 import { DELIVERABLE_FIELDS, diff, MILESTONES, PROJECT_FIELDS, validateDeliverable, validateMilestone, validateProject } from '@/domain/projects'
 import { nextNumber } from '@/domain/reports'
 import { compactTeam, PERSON_FIELDS, validatePerson, validateTeam } from '@/domain/team'
-import { defaultPriority, publicUser, selfChangeError, USER_FIELDS, validateClient, validateSetting, validateUser } from '@/domain/admin'
+import { defaultPriority, deleteUserError, liveUsers, publicUser, selfChangeError, USER_FIELDS, validateClient, validateSetting, validateUser } from '@/domain/admin'
 import { clientReportName, renderClientReport } from '@/domain/clientReport'
 import { DRIVE_FILE_SCOPE, googleAuth } from './googleAuth'
 import { sheets } from './sheetsClient'
@@ -335,7 +335,7 @@ export const sheetsBackend = {
     const tabs = await sheets.readTabs(['USERS', 'CLIENTS', 'PROJECTS', 'DELIVERABLES', 'TASKS', 'SETTINGS', 'PEOPLE'])
     const archived = (tab) => rowsOf(tabs[tab]).filter((x) => x.archived)
     return {
-      users: rowsOf(tabs.USERS).map(publicUser),
+      users: liveUsers(rowsOf(tabs.USERS)).map(publicUser),
       clients: rowsOf(tabs.CLIENTS),
       people: rowsOf(tabs.PEOPLE),
       archived: { projects: archived('PROJECTS'), deliverables: archived('DELIVERABLES'), tasks: archived('TASKS') },
@@ -345,7 +345,7 @@ export const sheetsBackend = {
 
   async createUser(input) {
     requireAdmin()
-    const users = rowsOf(await sheets.readTab('USERS'))
+    const users = liveUsers(rowsOf(await sheets.readTab('USERS')))
     const data = { role: 'member', active: true, ...pick(input, USER_FIELDS) }
     data.email = String(data.email ?? '').trim().toLowerCase()
     const errors = validateUser(data, users)
@@ -360,7 +360,7 @@ export const sheetsBackend = {
 
   async updateUser(id, changes, version) {
     requireAdmin()
-    const users = rowsOf(await sheets.readTab('USERS'))
+    const users = liveUsers(rowsOf(await sheets.readTab('USERS')))
     const current = users.find((u) => u.id === id)
     if (!current) throw new ApiError(404, { error: 'Compte introuvable.' })
     const patch = pick(changes, ['name', 'role', 'active'])
@@ -376,6 +376,19 @@ export const sheetsBackend = {
     })
     if (id === me.id) me = { ...me, name: user.name }
     return { user: publicUser(user) }
+  },
+
+  /** Supprime un compte : la ligne reste dans le Sheet, marquée supprimée, pour que l'historique garde son auteur. */
+  async deleteUser(id, version) {
+    requireAdmin()
+    const current = liveUsers(rowsOf(await sheets.readTab('USERS'))).find((u) => u.id === id)
+    if (!current) throw new ApiError(404, { error: 'Compte introuvable.' })
+    const refused = deleteUserError(me, current)
+    if (refused) throw new ApiError(422, { error: refused })
+    await updateRow('USERS', id, { archived: true, active: false }, version, (before) => (
+      { type: 'user.deleted', entityType: 'user', description: `Compte supprimé : ${before.email}` }
+    ))
+    return { deleted: id }
   },
 
   /** Annuaire : personnes qui peuvent faire partie d'une équipe et recevoir le récap, avec ou sans compte. */

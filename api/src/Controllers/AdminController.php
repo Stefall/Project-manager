@@ -35,7 +35,7 @@ final class AdminController
         $data = $this->repo->snapshot(['USERS', 'CLIENTS', 'PROJECTS', 'DELIVERABLES', 'TASKS', 'SETTINGS', 'PEOPLE']);
         $archived = fn (string $tab) => array_values(array_filter($data[$tab], fn ($x) => $x['archived']));
         return [
-            'users' => array_map(self::publicUser(...), $data['USERS']),
+            'users' => array_values(array_map(self::publicUser(...), array_filter($data['USERS'], fn ($u) => !$u['archived']))),
             'clients' => $data['CLIENTS'],
             'people' => $data['PEOPLE'],
             'archived' => ['projects' => $archived('PROJECTS'), 'deliverables' => $archived('DELIVERABLES'), 'tasks' => $archived('TASKS')],
@@ -97,6 +97,25 @@ final class AdminController
                 return ['type' => 'user.updated', 'entityType' => 'user', 'changes' => $changed, 'description' => "Compte $what : " . $after['email']];
             });
         return ['user' => self::publicUser($user)];
+    }
+
+    /**
+     * POST /admin/users/{id}/delete : supprime un compte. La ligne reste dans le Sheet, marquée supprimée,
+     * pour que l'historique garde son auteur ; le compte disparaît de la liste et ne peut plus se connecter.
+     */
+    public function deleteUser(Request $request): array
+    {
+        $this->assertStillAdmin($request);
+        $id = $request->params['id'];
+        if ($id === $request->user['id']) {
+            throw new HttpException(422, 'Vous ne pouvez pas supprimer votre propre compte.');
+        }
+        if (!empty($this->repo->get('USERS', $id)['archived'])) {
+            throw new HttpException(404, 'Compte introuvable.');
+        }
+        $this->repo->update('USERS', $id, ['archived' => true, 'active' => false], $request->expectedVersion(), $request->user['email'],
+            fn (array $before) => ['type' => 'user.deleted', 'entityType' => 'user', 'description' => 'Compte supprimé : ' . $before['email']]);
+        return ['deleted' => $id];
     }
 
     private const PERSON_FIELDS = ['name', 'email', 'poles', 'external', 'digest'];
@@ -362,7 +381,7 @@ final class AdminController
     private function validateUser(array $data, ?string $id): Validator
     {
         $taken = false;
-        foreach ($this->repo->all('USERS', true) as $u) {
+        foreach ($this->repo->all('USERS') as $u) {
             if ($u['id'] !== $id && mb_strtolower($u['email'] ?? '') === mb_strtolower($data['email'] ?? '')) {
                 $taken = true;
             }

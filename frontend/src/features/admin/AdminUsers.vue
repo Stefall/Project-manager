@@ -4,7 +4,8 @@ import { useSessionStore } from '@/stores/session'
 import { ROLES } from '@/domain/admin'
 import VButton from '@/design-system/components/VButton.vue'
 
-// Comptes autorisés à se connecter. Un compte n'est jamais supprimé : il est désactivé, pour garder l'historique.
+// Comptes autorisés à se connecter. Désactiver coupe l'accès en gardant le compte dans la liste ;
+// supprimer le retire de la liste (l'historique garde son nom et son e-mail).
 const props = defineProps({ admin: { type: Object, required: true } })
 const write = inject('adminWrite')
 const session = useSessionStore()
@@ -28,6 +29,10 @@ function rename(user, event) {
   else event.target.value = user.name
 }
 const isMe = (user) => user.id === session.user?.id
+function remove(user) {
+  if (!window.confirm(`Supprimer le compte ${user.email} ? La personne ne pourra plus se connecter et le compte disparaîtra de cette liste. L'historique de ses actions est conservé.`)) return
+  write((b) => b.deleteUser(user.id, user.version), `Compte ${user.email} supprimé.`)
+}
 </script>
 
 <template>
@@ -56,6 +61,7 @@ const isMe = (user) => user.id === session.user?.id
                 <VButton v-if="!isMe(u)" size="sm" variant="ghost" @click="update(u, { active: u.active === false }, u.active === false ? `${u.email} peut de nouveau se connecter.` : `${u.email} ne peut plus se connecter.`)">
                   {{ u.active === false ? 'Réactiver' : 'Désactiver' }}
                 </VButton>
+                <VButton v-if="!isMe(u)" size="sm" variant="ghost" class="danger" @click="remove(u)">Supprimer</VButton>
               </td>
             </tr>
           </tbody>
@@ -80,3 +86,6 @@ const isMe = (user) => user.id === session.user?.id
 </template>
 
 <style lang="scss" src="./admin.scss"></style>
+<style scoped lang="scss">
+.danger { color: var(--status-blocked); }
+</style>
