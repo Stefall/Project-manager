@@ -51,3 +51,9 @@ test('statuts : une liste enregistrée reçoit les statuts ajoutés depuis', asy
   const ids = settingsFrom([{ id: 'statuses', value: old }]).statuses.map((s) => s.id)
   assert.deepEqual(ids, ['À faire', 'En cours', 'En attente', 'Validation Eureden', 'Attente infos Eureden', 'Bloqué', 'Terminé'])
 })
+
+test('livrables : position manuelle d\'abord, puis ordre de création', async () => {
+  const { sortDeliverables } = await import('./projects.js')
+  const list = [{ id: 'D1' }, { id: 'D2', position: 1 }, { id: 'D3', position: 0 }, { id: 'D4' }]
+  assert.deepEqual(sortDeliverables(list).map((d) => d.id), ['D3', 'D2', 'D1', 'D4'])
+})

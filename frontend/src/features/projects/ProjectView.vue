@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDataStore } from '@/stores/data'
 import { useUiStore } from '@/stores/ui'
@@ -20,6 +20,23 @@ const deliverables = computed(() => data.deliverablesFor(route.params.id))
 const tasks = computed(() => data.tasksFor(route.params.id))
 const loose = computed(() => tasks.value.filter((t) => !t.deliverableId))
 const stats = useTaskStats(tasks)
+
+// Ordre manuel des livrables : on échange deux cartes puis on renumérote 0, 1, 2… celles qui changent.
+const moving = ref(false)
+async function move(index, step) {
+  const list = [...deliverables.value]
+  const target = index + step
+  if (moving.value || target < 0 || target >= list.length) return
+  ;[list[index], list[target]] = [list[target], list[index]]
+  moving.value = true
+  try {
+    for (const [i, d] of list.entries()) if (d.position !== i) await data.updateDeliverable(d, { position: i })
+  } catch (e) {
+    ui.toast(e.isConflict ? 'Un livrable vient d\'être modifié par quelqu\'un d\'autre : réessayez.' : e.message, 'error')
+  } finally {
+    moving.value = false
+  }
+}
 // Lien direct vers une tâche (récap du lundi) : #/projets/P-001?tache=T-007 ouvre sa fiche.
 let opened = null
 watch(() => [route.query.tache, Boolean(data.taskById[route.query.tache])], ([id, found]) => {
@@ -68,7 +85,7 @@ watch(() => [route.query.tache, Boolean(data.taskById[route.query.tache])], ([id
           <VButton @click="ui.openEditor('deliverable', null, { projectId: project.id })">+ Livrable</VButton>
         </EmptyState>
         <div class="deliverables">
-          <DeliverableCard v-for="d in deliverables" :key="d.id" :deliverable="d" />
+          <DeliverableCard v-for="(d, i) in deliverables" :key="d.id" :deliverable="d" :can-up="i > 0" :can-down="i < deliverables.length - 1" :moving="moving" @move="(step) => move(i, step)" />
         </div>
 
         <template v-if="loose.length">
