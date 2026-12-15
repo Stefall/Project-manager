@@ -15,7 +15,7 @@ const tasks = computed(() => data.tasksOfDeliverable(props.deliverable.id))
 const done = computed(() => tasks.value.filter((t) => t.status === 'Terminé').length)
 const percent = computed(() => (tasks.value.length ? Math.round((done.value / tasks.value.length) * 100) : 0))
 // Toutes les tâches sont visibles : ouvertes d'abord (bloquées et en attente en tête), terminées à la fin, grisées.
-const ORDER = ['Bloqué', 'Validation Eureden', 'En attente', 'En cours', 'À faire']
+const ORDER = ['Bloqué', 'Validation Eureden', 'Attente infos Eureden', 'En attente', 'En cours', 'À faire']
 const open = computed(() => tasks.value.filter((t) => t.status !== 'Terminé').sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)))
 const closed = computed(() => tasks.value.filter((t) => t.status === 'Terminé'))
 const visible = computed(() => [...open.value, ...closed.value])
@@ -127,9 +127,9 @@ async function changeStatus(task, status) {
 }
 .progress { height: 4px; background: var(--surface-sunken); border-radius: var(--radius-pill); overflow: hidden; span { display: block; height: 100%; background: var(--ink); } }
 // Le badge de statut est un sélecteur : le vrai <select> transparent est posé dessus et reçoit le clic.
-.status-select { position: absolute; left: var(--space-2); width: 164px; height: 28px; opacity: 0; cursor: pointer; }
+.status-select { position: absolute; left: var(--space-2); width: 184px; height: 28px; opacity: 0; cursor: pointer; }
 .status-select:focus-visible + .badge { @include focus-ring; }
-.badge { flex: none; width: 164px; justify-content: flex-start; pointer-events: none; &::after { content: '▾'; margin-left: auto; } }
+.badge { flex: none; width: 184px; justify-content: flex-start; pointer-events: none; &::after { content: '▾'; margin-left: auto; } }
 .muted { color: var(--ink-muted); }
 .link { border: 0; background: none; padding: 0; font-size: var(--text-sm); text-decoration: underline; cursor: pointer; }
 </style>

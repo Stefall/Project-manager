@@ -17,6 +17,7 @@ export function useTaskStats(tasks) {
       progress: count('En cours'),
       waiting: count('En attente'),
       validation: count('Validation Eureden'),
+      infos: count('Attente infos Eureden'),
       blocked: count('Bloqué'),
       done,
       percent: list.length ? Math.round((done / list.length) * 100) : 0,

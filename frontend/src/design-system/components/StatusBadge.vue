@@ -9,6 +9,7 @@ const map = {
   'En cours': { tone: 'progress', icon: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Zm0 0v11a5.5 5.5 0 0 0 0-11Z' },
   'En attente': { tone: 'waiting', icon: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM8 5v3.2l2 1.3' },
   'Validation Eureden': { tone: 'validation', icon: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM5.6 8h.01M8 8h.01M10.4 8h.01' },
+  'Attente infos Eureden': { tone: 'info', icon: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM8 7.4v3.2M8 5.4h.01' },
   'Bloqué': { tone: 'blocked', icon: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM5 8h6' },
   'Terminé': { tone: 'done', icon: 'M8 2.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM5.5 8.2l1.7 1.7 3.3-3.6' },
 }
@@ -36,7 +37,7 @@ const entry = computed(() => map[props.status] ?? map['À faire'])
   font-weight: var(--weight-strong);
   white-space: nowrap;
 
-  @each $tone in todo, progress, waiting, validation, blocked, done {
+  @each $tone in todo, progress, waiting, validation, info, blocked, done {
     &--#{$tone} { color: var(--status-#{$tone}); background: var(--status-#{$tone}-bg); }
   }
 }

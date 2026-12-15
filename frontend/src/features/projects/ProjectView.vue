@@ -55,6 +55,7 @@ watch(() => [route.query.tache, Boolean(data.taskById[route.query.tache])], ([id
         <span><StatusBadge status="En cours" /> {{ stats.progress }}</span>
         <span><StatusBadge status="En attente" /> {{ stats.waiting }}</span>
         <span><StatusBadge status="Validation Eureden" /> {{ stats.validation }}</span>
+        <span><StatusBadge status="Attente infos Eureden" /> {{ stats.infos }}</span>
         <span><StatusBadge status="Bloqué" /> {{ stats.blocked }}</span>
         <span v-if="stats.late.length" class="late">{{ stats.late.length }} en retard</span>
       </div>

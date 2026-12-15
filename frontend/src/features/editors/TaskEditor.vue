@@ -71,7 +71,7 @@ function archive() {
         </select>
       </label>
     </div>
-    <p class="editor__hint">« En attente » : on attend un tiers, c'est normal. « Validation Eureden » : on attend la validation du client. « Bloqué » : quelque chose empêche d'avancer et demande une action.</p>
+    <p class="editor__hint">« En attente » : on attend un tiers, c'est normal. « Validation Eureden » : on attend la validation du client. « Attente infos Eureden » : on attend des informations du client. « Bloqué » : quelque chose empêche d'avancer et demande une action.</p>
 
     <div class="field-row">
       <label class="field">

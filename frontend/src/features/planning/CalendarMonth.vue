@@ -25,7 +25,7 @@ const byDay = computed(() => {
 const weeks = computed(() => monthGrid(props.month))
 const agenda = computed(() => weeks.value.flat().filter((d) => d.inMonth && byDay.value[d.iso]))
 
-const TONES = { 'À faire': 'todo', 'En cours': 'progress', 'En attente': 'waiting', 'Validation Eureden': 'validation', 'Bloqué': 'blocked', [DONE]: 'done' }
+const TONES = { 'À faire': 'todo', 'En cours': 'progress', 'En attente': 'waiting', 'Validation Eureden': 'validation', 'Attente infos Eureden': 'info', 'Bloqué': 'blocked', [DONE]: 'done' }
 const KIND_LABELS = {
   'task-deadline': 'Échéance',
   'task-start': 'Début',
@@ -131,7 +131,7 @@ const longDate = (iso) => LONG.format(new Date(`${iso}T00:00:00Z`))
   span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   &:hover span { text-decoration: underline; }
   &:focus-visible { @include focus-ring; }
-  @each $tone in todo, progress, waiting, validation, done {
+  @each $tone in todo, progress, waiting, validation, info, done {
     &--#{$tone} { background: var(--status-#{$tone}-bg); color: var(--status-#{$tone}); }
   }
   &--blocked, &--late { background: var(--status-blocked-bg); color: var(--status-blocked); }
