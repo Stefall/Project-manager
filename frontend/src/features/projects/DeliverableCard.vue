@@ -1,6 +1,6 @@
 <script setup>
 import PoleTags from '@/components/PoleTags.vue'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useDataStore } from '@/stores/data'
 import { useUiStore } from '@/stores/ui'
 import { formatDate } from '@/components/useTaskStats'
@@ -8,6 +8,10 @@ import StatusBadge from '@/design-system/components/StatusBadge.vue'
 import MilestoneActions from './MilestoneActions.vue'
 
 const props = defineProps({ deliverable: { type: Object, required: true } })
+// Description du livrable : deux lignes sur la carte, le reste sur demande.
+const description = computed(() => (props.deliverable.description || '').trim())
+const longDescription = computed(() => description.value.length > 160 || description.value.split('\n').length > 2)
+const showAll = ref(false)
 const data = useDataStore()
 const ui = useUiStore()
 
@@ -50,6 +54,11 @@ async function changeStatus(task, status) {
       </div>
       <button type="button" class="link" @click="ui.openEditor('deliverable', deliverable.id)">Modifier</button>
     </header>
+
+    <div v-if="description" class="description">
+      <p class="description__text" :class="{ 'description__text--clamped': longDescription && !showAll }">{{ description }}</p>
+      <button v-if="longDescription" type="button" class="description__toggle" :aria-expanded="showAll" @click="showAll = !showAll">{{ showAll ? 'Voir moins' : 'Voir plus' }}</button>
+    </div>
 
     <ul v-if="usable(deliverable.links).length" class="resources" aria-label="Ressources du livrable">
       <li v-for="l in usable(deliverable.links)" :key="l.url">
@@ -113,6 +122,12 @@ async function changeStatus(task, status) {
     .task__note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--ink-muted); }
   }
   &__date { margin-left: auto; color: var(--ink-muted); font-size: var(--text-xs); white-space: nowrap; }
+}
+.description {
+  display: grid; justify-items: start; gap: var(--space-1);
+  &__text { margin: 0; font-size: var(--text-sm); color: var(--ink-muted); white-space: pre-line; }
+  &__text--clamped { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  &__toggle { border: 0; background: none; padding: 0; font-size: var(--text-xs); color: var(--ink-muted); text-decoration: underline; cursor: pointer; }
 }
 .resources {
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2);
