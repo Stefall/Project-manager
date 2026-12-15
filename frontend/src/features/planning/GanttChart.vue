@@ -36,7 +36,7 @@ const x = (iso) => (toDay(iso) - toDay(props.range.start)) * px.value
 const barStyle = (start, end) => ({ left: `${x(start)}px`, width: `${Math.max(px.value, x(end) - x(start) + px.value)}px` })
 const pointStyle = (iso) => ({ left: `${x(iso) + px.value / 2}px` })
 
-const TONES = { 'À faire': 'todo', 'En cours': 'progress', 'En attente': 'waiting', 'Bloqué': 'blocked', [DONE]: 'done' }
+const TONES = { 'À faire': 'todo', 'En cours': 'progress', 'En attente': 'waiting', 'Validation Eureden': 'validation', 'Bloqué': 'blocked', [DONE]: 'done' }
 const tone = (task) => TONES[task.status] ?? 'todo'
 const isLate = (task) => task.status !== DONE && task.deadline && task.deadline < props.today
 
@@ -201,7 +201,7 @@ const MARK_ICONS = {
     height: 20px; border: 1px solid transparent; padding: 0; cursor: pointer; font: inherit;
     &:focus-visible { @include focus-ring; }
   }
-  @each $tone in todo, progress, waiting, blocked, done {
+  @each $tone in todo, progress, waiting, validation, blocked, done {
     &--#{$tone} { background: var(--status-#{$tone}-bg); border-color: var(--status-#{$tone}); color: var(--status-#{$tone}); }
   }
   &--kind-range { border-left-width: 4px; }

@@ -92,7 +92,7 @@ const showMail = ref(false)
       <section v-if="overview.length" class="block block--overview" aria-labelledby="overview-title">
         <h2 id="overview-title">Vue d'ensemble (administration)</h2>
         <ul><li v-for="p in overview" :key="p.id"><RouterLink :to="{ name: 'project', params: { id: p.id } }"><span class="title">{{ p.name }}</span><span class="meta">
-          <span v-if="p.late" class="late">{{ p.late }} en retard</span><span v-if="p.blocked">{{ p.blocked }} bloquée(s)</span><span v-if="p.waiting">{{ p.waiting }} en attente</span><span v-if="p.orphans.length" class="orphan">pôles sans personne : {{ p.orphans.join(', ') }}</span>
+          <span v-if="p.late" class="late">{{ p.late }} en retard</span><span v-if="p.blocked">{{ p.blocked }} bloquée(s)</span><span v-if="p.waiting">{{ p.waiting }} en attente</span><span v-if="p.validation">{{ p.validation }} en validation Eureden</span><span v-if="p.orphans.length" class="orphan">pôles sans personne : {{ p.orphans.join(', ') }}</span>
         </span></RouterLink></li></ul>
       </section>
     </template>

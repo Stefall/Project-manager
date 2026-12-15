@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS = {
     { id: 'À faire', color: 'todo' },
     { id: 'En cours', color: 'progress' },
     { id: 'En attente', color: 'waiting' },
+    { id: 'Validation Eureden', color: 'validation' },
     { id: 'Bloqué', color: 'blocked' },
     { id: 'Terminé', color: 'done' },
   ],

@@ -115,7 +115,7 @@ const highlights = computed(() => [
       <h3>Situation des tâches au {{ short(content.generatedAt) }}</h3>
       <p>
         {{ content.snapshot.done }} terminée(s) sur {{ content.snapshot.total }} · {{ content.snapshot.inProgress }} en cours ·
-        {{ content.snapshot.todo }} à faire · {{ content.snapshot.waiting.length }} en attente · {{ content.snapshot.blocked.length }} bloquée(s)
+        {{ content.snapshot.todo }} à faire · {{ content.snapshot.waiting.length }} en attente · {{ content.snapshot.validation?.length ?? 0 }} en validation Eureden · {{ content.snapshot.blocked.length }} bloquée(s)
       </p>
       <!-- Bilans récents : tâches non terminées classées par livrable, avec leurs pôles en couleur. -->
       <div v-if="content.snapshot.byDeliverable">
@@ -134,6 +134,10 @@ const highlights = computed(() => [
         <div v-if="content.snapshot.blocked.length">
           <h4>Bloquées</h4>
           <ul><li v-for="t in content.snapshot.blocked" :key="t.id">{{ t.title }}<span v-if="t.note" class="muted"> — {{ t.note }}</span></li></ul>
+        </div>
+        <div v-if="content.snapshot.validation?.length">
+          <h4>En validation Eureden</h4>
+          <ul><li v-for="t in content.snapshot.validation" :key="t.id">{{ t.title }}<span v-if="t.note" class="muted"> — {{ t.note }}</span></li></ul>
         </div>
         <div v-if="content.snapshot.waiting.length">
           <h4>En attente</h4>

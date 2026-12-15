@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
 const monthLabel = (month) => `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`
 const STEP = { validated: 'Validé', delivered: 'Livré', published: 'Publié' }
-const STATUS_COLOR = { Bloqué: '#b91c1c', 'En attente': '#b45309', 'En cours': '#1d4ed8', 'À faire': '#475569', Terminé: '#15803d' }
+const STATUS_COLOR = { Bloqué: '#b91c1c', 'En attente': '#b45309', 'Validation Eureden': '#6d28d9', 'En cours': '#1d4ed8', 'À faire': '#475569', Terminé: '#15803d' }
 
 const INK = '#1c1917'
 const MUTED = '#78716c'
