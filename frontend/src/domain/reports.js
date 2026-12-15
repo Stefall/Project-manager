@@ -4,7 +4,7 @@
 import { poleInfo } from './poles.js'
 
 const DONE = 'Terminé'
-const OPEN_ORDER = ['Bloqué', 'Validation Eureden', 'En attente', 'En cours', 'À faire']
+const OPEN_ORDER = ['Bloqué', 'Validation Eureden', 'Attente infos Eureden', 'En attente', 'En cours', 'À faire']
 
 const MILESTONES = [
   { key: 'validated', type: 'deliverable.validated', field: 'validatedAt', legacy: 'validation', label: 'Livrables validés' },
@@ -207,6 +207,7 @@ export function buildReport({ month, projectId = '', projects, deliverables, tas
       blocked: open.filter((t) => t.status === 'Bloqué').map(light),
       waiting: open.filter((t) => t.status === 'En attente').map(light),
       validation: open.filter((t) => t.status === 'Validation Eureden').map(light),
+      infos: open.filter((t) => t.status === 'Attente infos Eureden').map(light),
       inProgress: open.filter((t) => t.status === 'En cours').length,
       todo: open.filter((t) => t.status === 'À faire').length,
       done: scopeTasks.length - open.length,

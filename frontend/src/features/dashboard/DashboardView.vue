@@ -34,7 +34,7 @@ const kpis = computed(() => [
   { label: 'En retard', value: stats.value.late.length, tone: stats.value.late.length ? 'blocked' : null },
 ])
 const statusRow = computed(() => [
-  ['À faire', stats.value.todo], ['En cours', stats.value.progress], ['En attente', stats.value.waiting], ['Validation Eureden', stats.value.validation], ['Bloqué', stats.value.blocked],
+  ['À faire', stats.value.todo], ['En cours', stats.value.progress], ['En attente', stats.value.waiting], ['Validation Eureden', stats.value.validation], ['Attente infos Eureden', stats.value.infos], ['Bloqué', stats.value.blocked],
 ])
 </script>
 
@@ -43,7 +43,7 @@ const statusRow = computed(() => [
     <header class="page-header">
       <div>
         <h1>Projets en cours</h1>
-        <p>{{ plural(stats.total, 'tâche') }} suivies, {{ stats.blocked }} bloquée(s), {{ stats.waiting }} en attente d'un tiers, {{ stats.validation }} en validation Eureden.</p>
+        <p>{{ plural(stats.total, 'tâche') }} suivies, {{ stats.blocked }} bloquée(s), {{ stats.waiting }} en attente d'un tiers, {{ stats.validation }} en validation Eureden, {{ stats.infos }} en attente d'infos Eureden.</p>
       </div>
     </header>
 

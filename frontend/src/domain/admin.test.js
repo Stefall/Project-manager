@@ -49,5 +49,5 @@ test('statuts : une liste enregistrée reçoit les statuts ajoutés depuis', asy
   const { settingsFrom } = await import('./settings.js')
   const old = [{ id: 'À faire', color: 'todo' }, { id: 'En cours', color: 'progress' }, { id: 'En attente', color: 'waiting' }, { id: 'Bloqué', color: 'blocked' }, { id: 'Terminé', color: 'done' }]
   const ids = settingsFrom([{ id: 'statuses', value: old }]).statuses.map((s) => s.id)
-  assert.deepEqual(ids, ['À faire', 'En cours', 'En attente', 'Validation Eureden', 'Bloqué', 'Terminé'])
+  assert.deepEqual(ids, ['À faire', 'En cours', 'En attente', 'Validation Eureden', 'Attente infos Eureden', 'Bloqué', 'Terminé'])
 })

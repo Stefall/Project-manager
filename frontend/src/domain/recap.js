@@ -5,7 +5,7 @@ import { addDays } from './planning.js'
 import { DONE } from './settings.js'
 import { orphanPoles, peopleOfTask, teamMembers } from './team.js'
 
-const WAITING = ['Bloqué', 'Validation Eureden', 'En attente']
+const WAITING = ['Bloqué', 'Validation Eureden', 'Attente infos Eureden', 'En attente']
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
 
@@ -92,6 +92,7 @@ export function buildOverview({ projects, tasks, settings, today }) {
         blocked: open.filter((t) => t.status === 'Bloqué').length,
         waiting: open.filter((t) => t.status === 'En attente').length,
         validation: open.filter((t) => t.status === 'Validation Eureden').length,
+        infos: open.filter((t) => t.status === 'Attente infos Eureden').length,
         orphans: orphanPoles(p, open).map(poleLabel),
       }
     })
@@ -121,7 +122,7 @@ export function renderRecap(recap, { appUrl, overview = null }) {
     section(`Bloquées ou en attente (${recap.waiting.length})`, recap.waiting.map((t) => row(t, `<span style="color:${C.wait}">${esc(t.status)}</span>${t.deadlineText ? `<br>${esc(t.deadlineText)}` : ''}`)).join(''), C.wait),
     section(`En cours, sans échéance (${recap.ongoing.length})`, recap.ongoing.map((t) => row(t, esc(t.deadlineText || 'date à préciser'))).join('')),
     section('Livrables attendus cette semaine', recap.milestones.map((m) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.line}"><strong>${esc(m.name)}</strong><div style="color:${C.muted};font-size:13px">${esc(m.project)}${m.validated ? ' · déjà validé' : ''}</div></td><td style="padding:8px 0 8px 12px;border-bottom:1px solid ${C.line};text-align:right;color:${C.muted};font-size:13px;vertical-align:top">${dayName(m.dueDate)} ${shortDate(m.dueDate)}</td></tr>`).join('')),
-    overview?.length ? section('Vue d\'ensemble (administration)', overview.map((p) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.line}"><strong>${esc(p.name)}</strong> <span style="color:${C.muted};font-size:13px">${esc(p.client)}</span><div style="color:${C.muted};font-size:13px">${[p.late && `<span style="color:${C.late}">${p.late} en retard</span>`, p.blocked && `${p.blocked} bloquée(s)`, p.waiting && `${p.waiting} en attente`, p.validation && `${p.validation} en validation Eureden`, p.orphans.length && `pôles sans personne : ${esc(p.orphans.join(', '))}`].filter(Boolean).join(' · ')}</div></td></tr>`).join('')) : '',
+    overview?.length ? section('Vue d\'ensemble (administration)', overview.map((p) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.line}"><strong>${esc(p.name)}</strong> <span style="color:${C.muted};font-size:13px">${esc(p.client)}</span><div style="color:${C.muted};font-size:13px">${[p.late && `<span style="color:${C.late}">${p.late} en retard</span>`, p.blocked && `${p.blocked} bloquée(s)`, p.waiting && `${p.waiting} en attente`, p.validation && `${p.validation} en validation Eureden`, p.infos && `${p.infos} en attente d'infos Eureden`, p.orphans.length && `pôles sans personne : ${esc(p.orphans.join(', '))}`].filter(Boolean).join(' · ')}</div></td></tr>`).join('')) : '',
     `<p style="margin:32px 0 0;font-size:13px;color:${C.muted}"><a href="${esc(appUrl)}#/semaine" style="color:${C.ink}">Ouvrir ma semaine dans VLT Project Manager</a><br>Tu reçois ce récap parce que tu fais partie de l'équipe de ces projets.</p>`,
     '</div>',
   ].join('')
