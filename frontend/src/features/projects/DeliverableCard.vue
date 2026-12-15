@@ -1,6 +1,6 @@
 <script setup>
 import PoleTags from '@/components/PoleTags.vue'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useDataStore } from '@/stores/data'
 import { useUiStore } from '@/stores/ui'
 import { formatDate } from '@/components/useTaskStats'
@@ -10,22 +10,23 @@ import MilestoneActions from './MilestoneActions.vue'
 const props = defineProps({ deliverable: { type: Object, required: true } })
 const data = useDataStore()
 const ui = useUiStore()
-const expanded = ref(false)
 
 const tasks = computed(() => data.tasksOfDeliverable(props.deliverable.id))
 const done = computed(() => tasks.value.filter((t) => t.status === 'Terminé').length)
 const percent = computed(() => (tasks.value.length ? Math.round((done.value / tasks.value.length) * 100) : 0))
-// Tâches ouvertes toujours visibles, bloquées et en attente d'abord ; les terminées sur demande.
+// Toutes les tâches sont visibles : ouvertes d'abord (bloquées et en attente en tête), terminées à la fin, grisées.
 const ORDER = ['Bloqué', 'En attente', 'En cours', 'À faire']
 const open = computed(() => tasks.value.filter((t) => t.status !== 'Terminé').sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)))
 const closed = computed(() => tasks.value.filter((t) => t.status === 'Terminé'))
-const visible = computed(() => (expanded.value ? [...open.value, ...closed.value] : open.value))
+const visible = computed(() => [...open.value, ...closed.value])
 
 // Libellé d'un lien de ressource : son nom s'il en a un, sinon le domaine de l'adresse.
 function linkLabel(l) {
   if (l.label) return l.label
   try { return new URL(l.url).hostname.replace(/^www\./, '') } catch { return l.url }
 }
+// État général de la tâche : la première ligne de « Notes et commentaires ».
+const firstLine = (note) => (note || '').trim().split('\n')[0].trim()
 const usable = (links) => (links || []).filter((l) => l?.url)
 
 async function changeStatus(task, status) {
@@ -63,13 +64,16 @@ async function changeStatus(task, status) {
     <MilestoneActions :deliverable="deliverable" />
 
     <ul class="deliverable__tasks">
-      <li v-for="t in visible" :key="t.id" :class="{ pending: t.pending }">
+      <li v-for="t in visible" :key="t.id" :class="{ pending: t.pending, done: t.status === 'Terminé' }">
         <label class="sr-only" :for="`ds-${t.id}`">Statut de {{ t.title }}</label>
         <select :id="`ds-${t.id}`" class="status-select" :value="t.status" :disabled="t.pending" @change="changeStatus(t, $event.target.value)">
           <option v-for="st in data.settings.statuses" :key="st.id">{{ st.id }}</option>
         </select>
         <StatusBadge :status="t.status" class="badge" />
-        <button type="button" class="task" :disabled="t.pending" :title="'Modifier la tâche'" @click="ui.openEditor('task', t.id)">{{ t.title }}</button>
+        <div class="task">
+          <button type="button" class="task__title" :disabled="t.pending" :title="'Modifier la tâche'" @click="ui.openEditor('task', t.id)">{{ t.title }}</button>
+          <span v-if="firstLine(t.note)" class="task__note" :title="t.note">{{ firstLine(t.note) }}</span>
+        </div>
         <span v-if="usable(t.links).length" class="resources resources--task">
           <a v-for="l in usable(t.links)" :key="l.url" :href="l.url" target="_blank" rel="noopener" class="resource" :title="l.url" :aria-label="`Ouvrir ${linkLabel(l)} (ressource de ${t.title})`">🔗 {{ linkLabel(l) }}</a>
         </span>
@@ -80,9 +84,6 @@ async function changeStatus(task, status) {
     </ul>
     <div class="deliverable__footer">
       <button type="button" class="link" @click="ui.openQuickAdd({ projectId: deliverable.projectId, deliverableId: deliverable.id })">+ Ajouter une tâche</button>
-      <button v-if="closed.length" type="button" class="deliverable__toggle" :aria-expanded="expanded" @click="expanded = !expanded">
-        {{ expanded ? 'Masquer les tâches terminées' : `Afficher les ${closed.length} tâche(s) terminée(s)` }}
-      </button>
     </div>
   </article>
 </template>
@@ -99,15 +100,17 @@ async function changeStatus(task, status) {
   &__header { display: flex; justify-content: space-between; gap: var(--space-4); h3 { font-size: var(--text-md); } }
   &__meta { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--ink-muted); }
   &__note { margin: 0; font-size: var(--text-xs); color: var(--status-waiting); }
-  &__toggle { border: 0; background: none; padding: 0; font-size: var(--text-sm); color: var(--ink-muted); cursor: pointer; text-decoration: underline; }
   &__footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); }
   &__tasks {
     list-style: none; margin: 0; padding: 0; display: grid; font-size: var(--text-sm);
     li { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); min-width: 0; &:hover { background: var(--surface-sunken); } }
     li.pending { opacity: 0.6; }
+    li.done .task__title { color: var(--ink-muted); text-decoration: line-through; }
     :deep(.deliverable__poles) { flex: 0 0 auto; }
     @include below($bp-tablet) { li { flex-wrap: wrap; } :deep(.deliverable__poles) { order: 5; flex-basis: 100%; } }
-    .task { flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: var(--space-1) 0; text-align: left; cursor: pointer; font: inherit; color: inherit; &:hover { text-decoration: underline; } }
+    .task { flex: 1 1 auto; min-width: 0; display: grid; padding: var(--space-1) 0; }
+    .task__title { min-width: 0; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; &:hover { text-decoration: underline; } }
+    .task__note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); color: var(--ink-muted); }
   }
   &__date { margin-left: auto; color: var(--ink-muted); font-size: var(--text-xs); white-space: nowrap; }
 }
